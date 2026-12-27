@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>INVERTO PRO — Área VIP</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121620;
+      --surface-2: #191f2e;
+      --border: #262e42;
+      --text: #f3f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 88px;
+    }
+
+    body.locked {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #171d2c 0%, #090b10 65%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-screen.hidden {
+      display: none;
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .lock-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .lock-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      background: linear-gradient(90deg, #fff, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lock-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .lock-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 1.5px;
+      outline: none;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .lock-input:focus {
+      border-color: var(--accent);
+    }
+
+    .lock-error {
+      color: #f87171;
+      font-size: 0.8rem;
+      min-height: 20px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .lock-hint {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-text {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fff, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge-pro {
+      background: var(--accent);
+      color: #090b10;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .pill-count {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Tabs Content */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Search & Filter */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px 12px 40px;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .cats-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .cats-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      color: #090b10;
+      border-color: var(--accent);
+    }
+
+    /* Cards */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-cat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .tag-tech {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .fav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .fav-btn.saved {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .situation-title {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .situation-title strong {
+      color: var(--text);
+    }
+
+    .message-box {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .message-text {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: #ffffff;
+      line-height: 1.45;
+    }
+
+    .copy-btn {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #090b10;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.96);
+    }
+
+    .copy-btn.copied {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .insights-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .insight {
+      font-size: 0.82rem;
+      padding: 10px 11px;
+      border-radius: 10px;
+      line-height: 1.4;
+    }
+
+    .insight-why {
+      background: var(--green-soft);
+      color: #d1fae5;
+    }
+
+    .insight-why strong {
+      color: var(--green);
+    }
+
+    .insight-mistake {
+      background: var(--red-soft);
+      color: #fee2e2;
+    }
+
+    .insight-mistake strong {
+      color: #f87171;
+    }
+
+    /* Simulator */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .section-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .chip:hover, .chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .sim-textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+      resize: none;
+      min-height: 76px;
+      outline: none;
+      margin-bottom: 14px;
+      font-family: inherit;
+    }
+
+    .sim-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .tone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tone-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .tone-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090b10;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* Mindset Pillars */
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .pillar-num {
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 4px;
+    }
+
+    .pillar-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .pillar-body {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .golden-rule {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .golden-rule strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(18, 22, 32, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px 12px;
+      z-index: 100;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 10px;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 1.2rem;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="locked">
+
+  <!-- TELA DE SENHA VIP -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-box">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">INVERTO PRO</div>
+      <p class="lock-sub">Acesso exclusivo para membros. Digite seu código de liberação abaixo:</p>
+      <input
+        type="text"
+        id="lock-input"
+        class="lock-input"
+        placeholder="DIGITE SUA SENHA"
+        autocomplete="off"
+      />
+      <div id="lock-error" class="lock-error"></div>
+      <button id="lock-btn" class="primary-btn">🔓 DESBLOQUEAR ACESSO</button>
+      <p class="lock-hint">Você só precisa digitar esse código no primeiro acesso.</p>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-top">
+          <span class="logo-text">INVERTO</span>
+          <span class="badge-pro">PRO</span>
+        </div>
+        <span class="brand-sub">Psicologia Reversa & Respostas Magnéticas</span>
+      </div>
+      <div class="pill-count" id="total-pill">24 Scripts</div>
+    </header>
+
+    <!-- TAB 1: RESPOSTAS -->
+    <section id="tab-replies" class="tab-panel active">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="Buscar situação (ex: ex, áudio, tinder, vácuo, seca)..."
+        />
+      </div>
+
+      <div class="cats-scroll" id="categories-bar"></div>
+      <div class="cards-list" id="replies-list"></div>
+    </section>
+
+    <!-- TAB 2: SIMULADOR -->
+    <section id="tab-sim" class="tab-panel">
+      <div class="section-card">
+        <h2 class="section-title">⚡ Responda na Hora</h2>
+        <p class="section-desc">Escolha uma situação ou cole exatamente o que <b>ELA</b> te mandou para inverter o jogo.</p>
+
+        <div class="chips-wrap" id="sim-chips">
+          <button class="chip" data-text="Aham, legal kkk">😐 Resposta seca ("Sim / Kkk")</button>
+          <button class="chip" data-text="Oi, você está sumido, não responde mais?">👀 Ela disse: "Você tá sumido"</button>
+          <button class="chip" data-text="Ela me deu vácuo há 2 dias e não respondeu">👻 Ela me deu vácuo</button>
+          <button class="chip" data-text="Nossa, você deve falar isso pra todas né?">🙄 "Fala isso pra todas"</button>
+          <button class="chip" data-text="Essa semana tô sem tempo, vamos ver">🗓️ Disse "Vamos ver"</button>
+          <button class="chip" data-text="Ela começou a falar do ex namorado dela">💔 Falou do Ex</button>
+          <button class="chip" data-text="Mandou um áudio de 3 minutos">🎙️ Áudio gigante</button>
+          <button class="chip" data-text="Postou foto nova no Story">📸 Foto no Story</button>
+        </div>
+
+        <label for="sim-input" class="input-label">📩 Cole aqui o que ELA falou:</label>
+        <textarea
+          id="sim-input"
+          class="sim-textarea"
+          placeholder="Ex: 'Nossa, você nem entra mais aqui né?' ou 'Tô sem tempo essa semana'..."
+        ></textarea>
+
+        <div class="tone-grid">
+          <button class="tone-btn active" data-tone="ironic">😎 Irônico & Leve</button>
+          <button class="tone-btn" data-tone="direct">🎯 Direto & Postura</button>
+          <button class="tone-btn" data-tone="mystery">🤫 Mistério & Desapego</button>
+        </div>
+
+        <button class="primary-btn" id="sim-generate-btn">⚡ GERAR RESPOSTA MAGNÉTICA</button>
+      </div>
+
+      <div id="sim-results" class="cards-list"></div>
+    </section>
+
+    <!-- TAB 3: POSTURA -->
+    <section id="tab-mindset" class="tab-panel">
+      <div class="golden-rule" style="margin-bottom: 14px;">
+        <strong>🔑 A Regra de Ouro da Psicologia Reversa</strong>
+        Psicologia reversa não é ser grosso, frio ou tentar humilhar ninguém. É <b>quebrar a carência</b>, usar humor inteligente e agir como um homem que tem vida própria e também seleciona com quem sai.
+      </div>
+
+      <div class="pillar-card">
+        <div class="pillar-num">Pilar 01</div>
+        <div class="pillar-title">Pare de Entrevistar, Comece a Provocar</div>
+        <p class="pillar-body">Perguntas de RH ("Faz o quê?", "Mora onde?", "Tudo bem?") dão sono porque 30 caras mandam igual todo dia. Em vez de perguntar, faça uma suposição divertida sobre ela. Ela vai querer te corrigir — e aí o papo engrena.</p>
+      </div>
+
+      <div class="pillar-card">
+        <div class="pillar-num">Pilar 02</div>
+        <div class="pillar-title">Não-Reatividade é Poder</div>
+        <p class="pillar-body">Ela demorou pra responder ou mandou um "kkk" seco? O cara sem atitude entra em pânico ou cobra atenção. O cara seguro ri da situação ou vai fazer outra coisa. Quem precisa menos da validação vence o clima.</p>
+      </div>
+
+      <div class="pillar-card">
+        <div class="pillar-num">Pilar 03</div>
+        <div class="pillar-title">Inversão do Prêmio</div>
+        <p class="pillar-body">Em vez de agir tentando provar que você merece a atenção dela, inverta o jogo com leveza: "Gostei da foto, só espero que você seja legal pessoalmente também". Isso tira você da posição de bajulador.</p>
+      </div>
+
+      <div class="pillar-card">
+        <div class="pillar-num">Pilar 04</div>
+        <div class="pillar-title">Concorde e Exagere nos Testes</div>
+        <p class="pillar-body">Quando ela testar você ("você fala isso pra todas"), nunca fique na defensiva tentando se justificar. Concorde no exagero e sorria: "Sim, tenho até planilha no Excel". Isso mostra controle emocional instantâneo.</p>
+      </div>
+
+      <div class="pillar-card">
+        <div class="pillar-num">Pilar 05</div>
+        <div class="pillar-title">Convite com Direção + Saída Elegante</div>
+        <p class="pillar-body">Nunca pergunte "quando você quer sair?". Lidere com dia, proposta leve e sem pressão: "Quinta vou tomar um café rápido ali. Se não for chata ao vivo, cola por 1 hora". Tira o peso e passa segurança.</p>
+      </div>
+    </section>
+
+    <!-- TAB 4: SALVAS -->
+    <section id="tab-favs" class="tab-panel">
+      <div class="cards-list" id="favorites-list"></div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="replies">
+      <span class="nav-icon">💬</span>
+      <span>Respostas</span>
+    </button>
+    <button class="nav-item" data-tab="sim">
+      <span class="nav-icon">⚡</span>
+      <span>Simulador</span>
+    </button>
+    <button class="nav-item" data-tab="mindset">
+      <span class="nav-icon">🧠</span>
+      <span>Postura</span>
+    </button>
+    <button class="nav-item" data-tab="favs">
+      <span class="nav-icon">⭐</span>
+      <span>Salvas</span>
+    </button>
+  </nav>
+
+  <script>
+    // ======= CONFIGURAÇÃO DA SENHA DE VENDA =======
+    const ACCESS_CODE = "INVERTO2026";
+    // ==============================================
+
+    const CATEGORIES = [
+      { id: "all", label: "Todos" },
+      { id: "tinder", label: "Match / 1ª Msg" },
+      { id: "story", label: "Story & Insta" },
+      { id: "seca", label: "Resposta Seca" },
+      { id: "vacuo", label: "Vácuo & Cobrança" },
+      { id: "testes", label: "Testes & Ex" },
+      { id: "encontro", label: "Encontro" }
+    ];
+
+    const REPLIES = [
+      {
+        id: "r1",
+        category: "tinder",
+        categoryLabel: "Match / 1ª Msg",
+        situation: "Deu match no app (ou ela começou a seguir) e você precisa mandar a 1ª mensagem",
+        technique: "Falsa Desqualificação",
+        message: "Olha, quase não dei match porque você tem cara de quem rouba a última fatia de pizza sem pedir desculpa. Procede a denúncia? 🍕",
+        why: "Quebra totalmente o 'Oi, tudo bem?' genérico e joga uma acusação bem-humorada que força ela a entrar na brincadeira.",
+        mistake: "Mandar 'Oi linda, tudo bem? Como você tá?'."
+      },
+      {
+        id: "r2",
+        category: "tinder",
+        categoryLabel: "Match / 1ª Msg",
+        situation: "A bio dela no Instagram/Tinder não tem nada ou tem só um emoji",
+        technique: "Suposição Divertida",
+        message: "Perfil sem bio quase nada... ou você é extremamente misteriosa ou tem preguiça de se explicar. Vou apostar na segunda opção 😂",
+        why: "Em vez de ficar sem assunto, você usa o próprio vazio do perfil dela como gancho para ela se defender rindo.",
+        mistake: "Ficar travado e mandar 'Não sei o que falar aqui kkk'."
+      },
+      {
+        id: "r3",
+        category: "tinder",
+        categoryLabel: "Match / 1ª Msg",
+        situation: "Ela mandou só um 'Oi' ou 'Oi, tudo bem?' seco para iniciar",
+        technique: "Inversão de Energia",
+        message: "Tudo ótimo por aqui! Mas confessa: você sempre começa com 'oi tudo bem' ou hoje bateu preguiça de usar uma cantada criativa comigo? 😉",
+        why: "Transforma uma abertura morna num jogo leve e coloca você no papel de quem avalia a criatividade dela.",
+        mistake: "Responder só 'Tudo e você?' e cair no papo de elevador."
+      },
+      {
+        id: "r4",
+        category: "tinder",
+        categoryLabel: "Match / 1ª Msg",
+        situation: "Quer puxar o papo do Instagram/Tinder para o WhatsApp sem parecer desesperado",
+        technique: "Convite Natural",
+        message: "Eu raramente entro nesse chat aqui e acabo esquecendo de responder. Manda seu número aí pra gente continuar esse julgamento lá no WhatsApp.",
+        why: "Você não pede permissão com insegurança ('será que posso pegar seu número?'), apenas dá uma razão lógica e direta.",
+        mistake: "Mandar 'Me passa seu zap por favor?' logo na terceira mensagem."
+      },
+      {
+        id: "r5",
+        category: "story",
+        categoryLabel: "Story & Insta",
+        situation: "Ela postou foto num café, restaurante ou com bebida/comida",
+        technique: "Quebra de Padrão",
+        message: "Com todo respeito à sua foto, mas preciso julgar esse pedido aí. Isso tá bom mesmo ou é só bonito pra postar? 🤔",
+        why: "Enquanto todo mundo manda foguinho ou 'linda', você ignora o óbvio e desafia a escolha dela de forma leve.",
+        mistake: "Mandar '😍', 'Nossa que delícia' ou 'Nem chama né?'."
+      },
+      {
+        id: "r6",
+        category: "story",
+        categoryLabel: "Story & Insta",
+        situation: "Ela postou foto toda arrumada / espelho",
+        technique: "Push-Pull (Elogio + Desafio)",
+        message: "Olha, o look tá aprovado, só não sei se você sustenta essa pose toda num diálogo normal ou se é só marketing de Instagram 😅",
+        why: "Você valida o visual sem bajular e cria um desafio bem-humorado. Mulheres atraentes adoram provar que têm papo além da foto.",
+        mistake: "Mandar 'Perfeita demais, me dá uma chance'."
+      },
+      {
+        id: "r7",
+        category: "story",
+        categoryLabel: "Story & Insta",
+        situation: "Story de música, pet ou rotina aleatória",
+        technique: "Lacuna de Curiosidade",
+        message: "Interessante esse gosto aí... vou fingir que não julguei, mas já te coloquei numa caixinha na minha cabeça 😌",
+        why: "O cérebro odeia ficar sem resposta. Ela vai perguntar 'que caixinha?!' e passa a correr atrás da sua opinião.",
+        mistake: "Mandar 'Amo essa música também! Tudo bem?'."
+      },
+      {
+        id: "r8",
+        category: "story",
+        categoryLabel: "Story & Insta",
+        situation: "Story na academia / treino",
+        technique: "Desqualificação Leve",
+        message: "Treinando pesado ou só tirando a foto obrigatória do espelho pra bater o ponto no Instagram? 👀",
+        why: "Totalmente diferente dos 20 caras que mandam 'musa fitness'. Mostra senso de humor e observação.",
+        mistake: "Mandar 'Que corpo hein 🔥'."
+      },
+      {
+        id: "r9",
+        category: "seca",
+        categoryLabel: "Resposta Seca",
+        situation: "Ela respondeu só 'Sim', 'Legal' ou 'Entendi'",
+        technique: "Ironia Elegante",
+        message: "Ei, vai devagar com esses textos enormes aí, tô tendo dificuldade pra acompanhar tudo 😂",
+        why: "Mostra que você percebeu a falta de esforço, não se abala e não fica tentando agradar. Mantém o respeito próprio com humor.",
+        mistake: "Fazer mais 3 perguntas desesperado para manter o assunto vivo."
+      },
+      {
+        id: "r10",
+        category: "seca",
+        categoryLabel: "Resposta Seca",
+        situation: "Ela só mandou 'kkk' ou reagiu com emoji",
+        technique: "Inversão de Responsabilidade",
+        message: "Vou considerar esse 'kkk' como um sinal de que agora é sua vez de puxar o próximo assunto. Valendo ⏱️",
+        why: "Você recusa o papel de 'animador de conversa' e joga a bola para ela. Se tiver interesse, ela se mexe; se não, você economiza tempo.",
+        mistake: "Mandar 'E aí, tá fazendo o quê agora?' logo em seguida."
+      },
+      {
+        id: "r11",
+        category: "seca",
+        categoryLabel: "Resposta Seca",
+        situation: "Ela mandou um áudio gigante de 3+ minutos",
+        technique: "Controle de Ritmo",
+        message: "Manda um podcast desses sem nem avisar pra eu pegar a pipoca? 😂 Tô na correria agora, resume a parte mais polêmica em 1 frase!",
+        why: "Mostra que você tem rotina ocupada, brinca sem ser rude e evita ficar refém respondendo áudio infinito na hora.",
+        mistake: "Parar tudo na hora para mandar outro áudio de 4 minutos tentando agradar."
+      },
+      {
+        id: "r12",
+        category: "seca",
+        categoryLabel: "Resposta Seca",
+        situation: "O papo morreu ou virou conversa de elevador",
+        technique: "Reset de Quadro",
+        message: "Pausa dramática: percebi que a gente caiu no modo entrevista de emprego. Vamos recomeçar: qual foi a escolha mais aleatória que você fez esse mês?",
+        why: "Assumir que o papo ficou chato demonstra liderança social absurda e refresca a conversa na hora.",
+        mistake: "Continuar perguntando 'como foi seu dia no trabalho?'."
+      },
+      {
+        id: "r13",
+        category: "vacuo",
+        categoryLabel: "Vácuo & Cobrança",
+        situation: "ELA reclamou: 'Oi, você está sumido, não responde mais?'",
+        technique: "Inversão de Poder",
+        message: "Sumi nada, só tava te dando um espaço pra sentir saudade. Pelo jeito o plano funcionou 😂",
+        why: "Nunca peça mil desculpas quando ela cobrar sua ausência. Brincar com a situação mantém sua postura alta e reforça o interesse dela.",
+        mistake: "Falar 'Nossa desculpa mesmo! Prometo que não sumo mais!'."
+      },
+      {
+        id: "r14",
+        category: "vacuo",
+        categoryLabel: "Vácuo & Cobrança",
+        situation: "Ela demorou 1 ou 2 dias e voltou respondendo normal",
+        technique: "Humor Desarmante",
+        message: "Olha só quem sobreviveu ao sequestro alienígena! Já tava quase imprimindo cartaz de desaparecida 😂",
+        why: "Cobrar atenção demonstra carência. Brincar com o sumiço prova que sua vida continuou ótima sem ela e quebra qualquer climão.",
+        mistake: "Mandar 'Sumiu hein', 'Esqueceu de mim?' ou responder seco de birra."
+      },
+      {
+        id: "r15",
+        category: "vacuo",
+        categoryLabel: "Vácuo & Cobrança",
+        situation: "Ela te deu vácuo há dias e você quer reabrir sem ser chato",
+        technique: "Curiosidade + Desapego",
+        message: "Vi uma cena na rua hoje que me lembrou da nossa última conversa e ri sozinho. Ainda tá viva ou trocou de identidade?",
+        why: "Zero cobrança, energia leve e ativa a curiosidade imediata dela ('o que ele viu?').",
+        mistake: "Mandar 'Oi sumida', 'Tudo bem?' ou 'Fiz algo errado?'."
+      },
+      {
+        id: "r16",
+        category: "vacuo",
+        categoryLabel: "Vácuo & Cobrança",
+        situation: "Ela pediu desculpa pela demora ('Desculpa, tava corrida')",
+        technique: "Recompensa + Gancho",
+        message: "Relaxa, prefiro gente ocupada — sinal de que você tem vida além do celular. Agora resume o que aprontou pra justificar o sumiço 👀",
+        why: "Você não parece carente nem bravo, valida a rotina dela e ainda abre um assunto novo no final.",
+        mistake: "Responder só 'Tudo bem, eu entendo' e matar a conversa."
+      },
+      {
+        id: "r17",
+        category: "testes",
+        categoryLabel: "Testes & Ex",
+        situation: "Ela começou a falar do Ex ou de outro cara",
+        technique: "Limite com Humor",
+        message: "Opa, calma lá que meu plano de saúde não cobre sessão de terapia sobre ex 😂 Muda a fita aí e me conta algo seu!",
+        why: "Cortar assunto de ex na hora com humor impede que você vire o 'amiguinho conselheiro' (friendzone).",
+        mistake: "Ficar ouvindo com cara de psicólogo achando que vai conquistá-la por pena."
+      },
+      {
+        id: "r18",
+        category: "testes",
+        categoryLabel: "Testes & Ex",
+        situation: "Ela mandou: 'Você fala isso pra todas, né?'",
+        technique: "Concordar & Exagerar",
+        message: "Claro, tenho até uma planilha no Excel pra organizar. Você tá na linha 47, mas tô pensando em subir pra 12 se você se comportar 😌",
+        why: "Homens inseguros tentam jurar que são santos. Concordar no exagero destrói o teste dela e mostra confiança absurda.",
+        mistake: "Ficar na defensiva: 'Não, juro que só falo com você!'."
+      },
+      {
+        id: "r19",
+        category: "testes",
+        categoryLabel: "Testes & Ex",
+        situation: "Ela disse: 'Tô focada em mim agora, sem tempo pra ninguém'",
+        technique: "Desqualificação Mútua",
+        message: "Que ótimo! Eu também não sou fácil de lidar e exijo muita paciência, então melhor a gente só trocar ideia leve mesmo antes que dê trabalho 😅",
+        why: "Você não tenta convencê-la a te dar chance. Ao concordar e mostrar que também dá valor ao seu tempo, você gera escassez.",
+        mistake: "Dizer 'Eu prometo que não atrapalho, só quero te conhecer'."
+      },
+      {
+        id: "r20",
+        category: "testes",
+        categoryLabel: "Testes & Ex",
+        situation: "Ela disse: 'Nossa, você se acha né?'",
+        technique: "Auto-ironia Confiante",
+        message: "Só nos dias pares. Nos ímpares eu sou bem humilde, você deu azar de me pegar justo hoje 😂",
+        why: "Você não pede desculpas por ser confiante e transforma o comentário em risada compartilhada.",
+        mistake: "Se desculpar nervoso: 'Imagina, não sou assim não!'."
+      },
+      {
+        id: "r21",
+        category: "encontro",
+        categoryLabel: "Encontro",
+        situation: "Hora de chamar para sair sem parecer desesperado",
+        technique: "Liderança + Baixa Pressão",
+        message: "O papo aqui tá ótimo, mas texto não tem metade da graça. Quinta vou passar pra tomar um café/drink rápido ali perto. Se você não for chata ao vivo, cola comigo por 1 hora.",
+        why: "Proposta objetiva, tempo curto ('1 hora' tira o medo dela) e o desafio leve inverte a pressão para ela mostrar que é legal.",
+        mistake: "Perguntar 'Quando você tá livre? Onde você quer ir?'."
+      },
+      {
+        id: "r22",
+        category: "encontro",
+        categoryLabel: "Encontro",
+        situation: "Você chamou e ela respondeu 'Vamos ver' ou 'Vou ver minha agenda'",
+        technique: "Escassez Elegante",
+        message: "Tranquilo, sem pressa. Só me avisa até quarta porque minha agenda de fim de semana costuma fechar rápido, aí só no outro mês 😂",
+        why: "Em vez de ficar parado esperando igual cachorro na janela, você mostra que tem outras opções e compromissos.",
+        mistake: "Responder 'Beleza, fico esperando você confirmar então!'."
+      },
+      {
+        id: "r23",
+        category: "encontro",
+        categoryLabel: "Encontro",
+        situation: "Ela topou sair, fechando o clima com postura",
+        technique: "Antecipação Divertida",
+        message: "Fechado então. Só aviso logo: tenho padrão alto pra escolha de música e conversa, então vem preparada pra não passar vergonha 👀",
+        why: "Mantém a tensão lúdica até o dia do encontro, evitando que ela esfrie ou desmarque em cima da hora.",
+        mistake: "Ficar mandando mensagem todo dia perguntando 'tá confirmado né?'."
+      },
+      {
+        id: "r24",
+        category: "encontro",
+        categoryLabel: "Encontro",
+        situation: "Pós-encontro: mensagem no dia seguinte sem parecer grudento",
+        technique: "Validação Sem Carência",
+        message: "Confesso que você passou no teste de não ser chata ao vivo. Foi bem divertido ontem — só ainda tô decidindo se você merece um segundo round 😉",
+        why: "Reforça que o encontro foi bom sem virar 'emocionado' no dia seguinte, mantendo o mistério pro próximo convite.",
+        mistake: "Mandar 'Amei ontem!! Quando a gente vai se ver de novo?!' às 7h da manhã."
+      }
+    ];
+
+    const REPLIES_MAP = Object.fromEntries(REPLIES.map(r => [r.id, r]));
+
+    let state = {
+      activeTab: "replies",
+      activeCategory: "all",
+      searchQuery: "",
+      simTone: "ironic",
+      favorites: []
+    };
+
+    try {
+      const saved = localStorage.getItem("inverto_favs");
+      if (saved) state.favorites = JSON.parse(saved);
+    } catch (e) {}
+
+    // ======= SISTEMA DE SENHA =======
+    function checkLock() {
+      let unlocked = false;
+      try {
+        unlocked = localStorage.getItem("inverto_unlocked_v2") === "true";
+      } catch (e) {}
+
+      if (unlocked) {
+        document.getElementById("lock-screen").classList.add("hidden");
+        document.body.classList.remove("locked");
+      }
+    }
+
+    function tryUnlock() {
+      const inputEl = document.getElementById("lock-input");
+      const errEl = document.getElementById("lock-error");
+      const val = inputEl.value.trim().toUpperCase();
+
+      if (val === ACCESS_CODE.toUpperCase()) {
+        try {
+          localStorage.setItem("inverto_unlocked_v2", "true");
+        } catch (e) {}
+        document.getElementById("lock-screen").classList.add("hidden");
+        document.body.classList.remove("locked");
+        errEl.textContent = "";
+      } else {
+        errEl.textContent = "Código inválido. Confira sua senha de acesso.";
+        inputEl.focus();
+      }
+    }
+
+    document.getElementById("lock-btn").addEventListener("click", tryUnlock);
+    document.getElementById("lock-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryUnlock();
+    });
+    // ================================
+
+    function normalizeText(str) {
+      return str
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    }
+
+    function saveFavs() {
+      try {
+        localStorage.setItem("inverto_favs", JSON.stringify(state.favorites));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function copyToClipboard(text, btn) {
+      const markCopied = () => {
+        const old = btn.innerHTML;
+        btn.innerHTML = "✓ Copiado!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.innerHTML = old;
+          btn.classList.remove("copied");
+        }, 1800);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+      } else {
+        fallbackCopy(text, markCopied);
+      }
+    }
+
+    function fallbackCopy(text, callback) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        callback();
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function buildReplyCard(item, isSim = false) {
+      const isSaved = state.favorites.includes(item.id);
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="tags-wrap">
+              <span class="tag-cat">${escapeHtml(item.categoryLabel)}</span>
+              <span class="tag-tech">${escapeHtml(item.technique)}</span>
+            </div>
+            ${!isSim ? `
+              <button class="fav-btn ${isSaved ? "saved" : ""}" data-fav="${item.id}" title="Salvar">
+                ${isSaved ? "★" : "☆"}
+              </button>
+            ` : ""}
+          </div>
+          <div class="situation-title"><strong>Situação:</strong> ${escapeHtml(item.situation)}</div>
+          <div class="message-box">
+            <div class="message-text">"${escapeHtml(item.message)}"</div>
+            <button class="copy-btn" data-copy-id="${item.id}" ${isSim ? `data-sim-msg="${escapeHtml(item.message)}"` : ""}>
+              📋 Copiar Resposta
+            </button>
+          </div>
+          <div class="insights-grid">
+            <div class="insight insight-why"><strong>Por que funciona:</strong> ${escapeHtml(item.why)}</div>
+            <div class="insight insight-mistake"><strong>❌ Erro de amador:</strong> ${escapeHtml(item.mistake)}</div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categories-bar");
+      bar.innerHTML = CATEGORIES.map(cat => `
+        <button class="cat-btn ${state.activeCategory === cat.id ? "active" : ""}" data-cat="${cat.id}">
+          ${cat.label}
+        </button>
+      `).join("");
+    }
+
+    function renderReplies() {
+      const list = document.getElementById("replies-list");
+      const q = normalizeText(state.searchQuery.trim());
+
+      const filtered = REPLIES.filter(r => {
+        const matchCat = state.activeCategory === "all" || r.category === state.activeCategory;
+        const matchQuery = !q ||
+          normalizeText(r.situation).includes(q) ||
+          normalizeText(r.message).includes(q) ||
+          normalizeText(r.technique).includes(q) ||
+          normalizeText(r.categoryLabel).includes(q);
+        return matchCat && matchQuery;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty-state">Nenhuma resposta encontrada para '${escapeHtml(state.searchQuery)}'.<br>Tente usar o <b>Simulador ⚡</b>!</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => buildReplyCard(item)).join("");
+    }
+
+    function renderFavorites() {
+      const list = document.getElementById("favorites-list");
+      const favItems = REPLIES.filter(r => state.favorites.includes(r.id));
+      if (!favItems.length) {
+        list.innerHTML = `<div class="empty-state">Você ainda não salvou nenhuma resposta.<br>Toque na estrela ☆ em qualquer card para deixar seus favoritos no jeito!</div>`;
+        return;
+      }
+      list.innerHTML = favItems.map(item => buildReplyCard(item)).join("");
+    }
+
+    function generateSimulation() {
+      const rawInput = document.getElementById("sim-input").value.trim();
+      const norm = normalizeText(rawInput);
+      const tone = state.simTone;
+      const resultsBox = document.getElementById("sim-results");
+
+      if (!rawInput) {
+        resultsBox.innerHTML = `<div class="empty-state">Selecione um dos botões acima ou cole o que ela falou!</div>`;
+        return;
+      }
+
+      const toneLabel = tone === "ironic" ? "Irônico & Leve" : tone === "direct" ? "Direto & Postura" : "Mistério & Desapego";
+      let generated = [];
+
+      // 1. ELA cobrando que VOCÊ sumiu
+      if (
+        norm.includes("esta sumido") ||
+        norm.includes("ta sumido") ||
+        norm.includes("vc sumiu") ||
+        norm.includes("voce sumiu") ||
+        norm.includes("sumiu hein") ||
+        norm.includes("nao responde mais") ||
+        norm.includes("nao entra mais") ||
+        norm.includes("esqueceu de mim") ||
+        norm.includes("por onde anda")
+      ) {
+        const msgs = {
+          ironic: [
+            "Sumi nada, só tava te dando um espaço pra sentir saudade. Pelo jeito o plano funcionou 😂",
+            "Tava em missão secreta fora do celular. Gostei de saber que você fica de olho em mim 👀"
+          ],
+          direct: [
+            "Tava focado na correria aqui, sou péssimo de ficar morando no WhatsApp. Mas gostei de saber que você repara 😉",
+            "Correria grande por aqui, mas já que você sentiu minha falta, qual é a boa da semana?"
+          ],
+          mystery: [
+            "Tava resolvendo uns negócios fora da tela... mas confesso que achei fofa essa cobrança aí 🤫",
+            "Quem dera fosse só sumir. Depois te conto pessoalmente o que aprontei."
+          ]
+        };
+        generated = msgs[tone].map((m, idx) => ({
+          id: `sim-${idx}`,
+          categoryLabel: `Simulador • ${toneLabel}`,
+          technique: "Inversão de Poder",
+          situation: rawInput,
+          message: m,
+          why: "Quando ela cobra sua ausência, você já está em vantagem. Não peça mil desculpas: brinque com a situação e mantenha postura.",
+          mistake: "Responder nervoso pedindo desculpas e prometendo nunca mais demorar."
+        }));
+      }
+      // 2. ELA deu vácuo / demorou
+      else if (
+        norm.includes("vacuo") ||
+        norm.includes("sumico") ||
+        norm.includes("demor") ||
+        norm.includes("ela sumiu") ||
+        norm.includes("dias pra responder") ||
+        norm.includes("corrida")
+      ) {
+        const msgs = {
+          ironic: [
+            "Olha só quem voltou da viagem espacial! Já tava quase contratando um detetive 😂",
+            "Finalmente saiu do modo avião? Pensei que tinha virado eremita."
+          ],
+          direct: [
+            "Bora lá: prefiro gente que some porque tem vida do que quem fica 24h no celular. Mas agora me deve um papo bom.",
+            "Tô vivo por aqui também. Qual é a boa da semana?"
+          ],
+          mystery: [
+            "Engraçado, hoje aconteceu um negócio que lembrou exatamente do que você falou antes de sumir 👀",
+            "Quase esqueci o que eu ia te perguntar, ainda bem que lembrei a tempo..."
+          ]
+        };
+        generated = msgs[tone].map((m, idx) => ({
+          id: `sim-${idx}`,
+          categoryLabel: `Simulador • ${toneLabel}`,
+          technique: "Zero Cobrança",
+          situation: rawInput,
+          message: m,
+          why: "Cobrar atenção mata a atração na hora. Humor ou curiosidade reiniciam o interesse sem parecer carente.",
+          mistake: "Mandar 'Nossa, esqueceu de mim?' ou textão reclamando."
+        }));
+      }
+      // 3. Ela falou de EX
+      else if (norm.includes(" ex") || norm.startsWith("ex ") || norm.includes("antigo namorado") || norm.includes("ex-namorado")) {
+        const msgs = {
+          ironic: [
+            "Opa, calma lá que meu plano de saúde não cobre sessão de terapia sobre ex 😂 Muda a fita aí!",
+            "Plot twist inesperado... e eu achando que você ia me contar algo interessante sobre você 😅"
+          ],
+          direct: [
+            "Respeito seu passado, mas prefiro gastar nossa conversa com coisa que presta daqui pra frente 😉",
+            "Deixa o passado no arquivo morto. Me conta algo aleatório que você gosta de fazer hoje."
+          ],
+          mystery: [
+            "Interessante você tocar nisso... mas vou pular essa parte pra não estragar a magia da nossa conversa 🤫",
+            "História de ex por texto dá azar. Vamos falar de coisa melhor."
+          ]
+        };
+        generated = msgs[tone].map((m, idx) => ({
+          id: `sim-${idx}`,
+          categoryLabel: `Simulador • ${toneLabel}`,
+          technique: "Corte de Friendzone",
+          situation: rawInput,
+          message: m,
+          why: "Ouvir desabafo de ex coloca você na gaveta de 'amiguinho'. Cortar com humor impõe limite e cria atração.",
+          mistake: "Ficar consolando ela e dando conselho de relacionamento."
+        }));
+      }
+      // 4. Ela mandou ÁUDIO gigante
+      else if (norm.includes("audio") || norm.includes("minutos") || norm.includes("podcast")) {
+        const msgs = {
+          ironic: [
+            "Mandou um podcast desses sem avisar pra eu pegar a pipoca? 😂 Vou ouvir já!",
+            "Esse áudio aí conta como episódio 1 da nossa série ou já é a temporada inteira? 😅"
+          ],
+          direct: [
+            "Adoro sua empolgação, mas tô na rua sem fone. Resume a parte mais polêmica em uma frase!",
+            "Tô na correria aqui e não consigo ouvir áudio grande agora. Qual é o resumo em 10 palavras?"
+          ],
+          mystery: [
+            "Já vi que tem assunto bom aí... vou ouvir quando parar, mas já prepara o resumo ao vivo 🤫",
+            "Guardei seu podcast pra ouvir com calma depois, não foge do assunto não 👀"
+          ]
+        };
+        generated = msgs[tone].map((m, idx) => ({
+          id: `sim-${idx}`,
+          categoryLabel: `Simulador • ${toneLabel}`,
+          technique: "Controle de Ritmo",
+          situation: rawInput,
+          message: m,
+          why: "Mostra que seu tempo tem valor e evita que você pare toda a sua vida para responder na hora.",
+          mistake: "Largar tudo imediatamente para gravar outro áudio de 4 minutos."
+        }));
+      }
+      // 5. Resposta seca
+      else if (norm.includes("sec") || norm.includes("sim") || norm.includes("kkk") || norm.includes("legal") || norm.includes("aham")) {
+        const msgs = {
+          ironic: [
+            "Ei, calma com esses textos enormes aí, tô tendo dificuldade pra ler tudo ainda 😂",
+            "Adoro quando a pessoa vem cheia de assunto assim, nem sei por onde começar 👀"
+          ],
+          direct: [
+            "Percebi que você tá no modo economia de palavras hoje. Tá ocupada ou só não sabe puxar assunto mesmo? 😅",
+            "Vou jogar a responsabilidade pra você agora: manda uma coisa interessante aí antes que eu durma."
+          ],
+          mystery: [
+            "Hm, resposta curta... vou anotar esse detalhe aqui na minha avaliação 🤔",
+            "Curioso. Geralmente quando respondem assim ou tão ocupadas ou escondendo alguma coisa 😌"
+          ]
+        };
+        generated = msgs[tone].map((m, idx) => ({
+          id: `sim-${idx}`,
+          categoryLabel: `Simulador • ${toneLabel}`,
+          technique: "Quebra de Carência",
+          situation: rawInput,
+          message: m,
+          why: "Não aceita o papel de bajulador tentando arrancar palavras dela. Mostra leveza e controle emocional.",
+          mistake: "Ficar mandando outras perguntas como se nada tivesse acontecido."
+        }));
+      }
+      // 6. Testes dela ("fala pra todas" / "se acha")
+      else if (norm.includes("todas") || norm.includes("acha")) {
+        const msgs = {
+          ironic: [
+            "Claro, eu tenho um departamento de marketing só pra elaborar essas frases. Você tá no pacote VIP 😂",
+            "Só nas terças e quintas. Hoje deu sorte de pegar meu lado humilde 😌"
+          ],
+          direct: [
+            "Não, mas admito que sei reconhecer quando alguém chama atenção — e também sei quando parar de dar corda 😉",
+            "Confiança incomoda menos do que falta de atitude, né? Relaxa que eu sei dosar."
+          ],
+          mystery: [
+            "Essa resposta eu só dou pessoalmente, por texto estraga a graça 👀",
+            "Talvez sim, talvez não... você vai ter que descobrir com o tempo 🤫"
+          ]
+        };
+        generated = msgs[tone].map((m, idx) => ({
+          id: `sim-${idx}`,
+          categoryLabel: `Simulador • ${toneLabel}`,
+          technique: "Concordar & Virar o Jogo",
+          situation: rawInput,
+          message: m,
+          why: "Ela está testando sua segurança. Se você se justificar, reprovou. Se brincar junto, passou.",
+          mistake: "Ficar na defensiva tentando provar que é um 'cara bonzinho'."
+        }));
+      }
+      // 7. Sem tempo / Vamos ver
+      else if (norm.includes("tempo") || norm.includes("focada") || norm.includes("vamos ver") || norm.includes("agenda")) {
+        const msgs = {
+          ironic: [
+            "Perfeito! Também tô na minha fase difícil de lidar, melhor a gente não complicar mesmo 😂",
+            "Tranquilo, minha agenda também anda concorrida. Se encaixar esse mês ainda é milagre!"
+          ],
+          direct: [
+            "Super te entendo, admiro quem tem foco. Se quiser dar uma pausa de 1 hora pra um café rápido essa semana, me avisa até quarta.",
+            "Sem pressão. Prefiro quando a pessoa tem certeza que quer ir, então fica à vontade."
+          ],
+          mystery: [
+            "Faz bem. Gente ocupada costuma render as melhores conversas — quando sobra um tempo 😉",
+            "Combinado, sem pressa. Só não prometo estar livre quando você lembrar 🤫"
+          ]
+        };
+        generated = msgs[tone].map((m, idx) => ({
+          id: `sim-${idx}`,
+          categoryLabel: `Simulador • ${toneLabel}`,
+          technique: "Escassez Saudável",
+          situation: rawInput,
+          message: m,
+          why: "Quando você não implora e mostra que seu tempo também vale ouro, o valor percebido sobe.",
+          mistake: "Ficar insistindo ou dizer que aceita qualquer dia e hora."
+        }));
+      }
+      // 8. Story / Foto
+      else if (norm.includes("story") || norm.includes("foto")) {
+        const msgs = {
+          ironic: [
+            "Look tá 10/10, só faltou avisar quantas tentativas até sair essa pose aí 😅",
+            "A foto ficou boa, mas tô em dúvida se você tem bom humor na mesma proporção 🤔"
+          ],
+          direct: [
+            "Bela foto. Só fiquei curioso pra saber se pessoalmente o papo acompanha o estilo.",
+            "Foto aprovada, agora quero ver sustentar essa postura numa conversa sem filtro."
+          ],
+          mystery: [
+            "Olha... essa foto acabou de confirmar uma teoria minha sobre você 😌",
+            "Interessante esse detalhe no fundo da foto, pouca gente repara nisso 👀"
+          ]
+        };
+        generated = msgs[tone].map((m, idx) => ({
+          id: `sim-${idx}`,
+          categoryLabel: `Simulador • ${toneLabel}`,
+          technique: "Abertura Diferenciada",
+          situation: rawInput,
+          message: m,
+          why: "Foge do elogio genérico que 50 caras já mandaram e abre espaço pra ela perguntar ou responder rindo.",
+          mistake: "Mandar emoji de fogo 🔥 ou 'Muito linda'."
+        }));
+      }
+      // 9. Só "Oi" / "Tudo bem" curto
+      else if (norm.length <= 25 && (norm.includes("oi") || norm.includes("tudo bem") || norm.includes("td bem"))) {
+        const msgs = {
+          ironic: [
+            "Tudo ótimo! Mas confessa: bateu preguiça de mandar uma cantada criativa hoje né? 😂",
+            "Oi! Vou dar nota 5 pela abertura porque faltou emoção... tenta de novo vai 😅"
+          ],
+          direct: [
+            "Tudo tranquilo por aqui. Me conta: qual foi a coisa mais aleatória que aconteceu na sua semana até agora?",
+            "Tô bem! Mas vamos pular o modo entrevista de emprego: o que você aprontou hoje?"
+          ],
+          mystery: [
+            "Tudo certo... só curioso pra saber o que te trouxe aqui hoje 👀",
+            "Oi! Tava pensando em uma coisa aleatória agora há pouco, chegou bem na hora 🤫"
+          ]
+        };
+        generated = msgs[tone].map((m, idx) => ({
+          id: `sim-${idx}`,
+          categoryLabel: `Simulador • ${toneLabel}`,
+          technique: "Pulo de Entrevista",
+          situation: rawInput,
+          message: m,
+          why: "Evita que o papo morra em 'Tudo bem / Tudo e você? / Tudo ótimo' — que é onde 90% das conversas acabam.",
+          mistake: "Responder só 'Tudo e você?' e não puxar nada interessante."
+        }));
+      }
+      // 10. Qualquer outra frase dela
+      else {
+        const msgs = {
+          ironic: [
+            "Interessante você falar isso... vou fingir que acreditei por enquanto 😂",
+            "Olha, gostei da resposta, só cuidado que eu costumo cobrar coerência depois hein 😅"
+          ],
+          direct: [
+            "Curti a sinceridade. Gosto de quem sabe se posicionar — agora me diz, o que mais você esconde por trás dessa pose?",
+            "Justo. Mas confessa: você sempre responde assim ou só tá testando minha paciência hoje? 😉"
+          ],
+          mystery: [
+            "Essa sua frase acabou de revelar mais sobre você do que você imagina 😌",
+            "Hm... anotado. Isso explica bastante coisa sobre o seu perfil 👀"
+          ]
+        };
+        generated = msgs[tone].map((m, idx) => ({
+          id: `sim-${idx}`,
+          categoryLabel: `Simulador • ${toneLabel}`,
+          technique: "Inversão Adaptativa",
+          situation: rawInput,
+          message: m,
+          why: "Devolve o foco para ela com leveza, mostrando que você observa além do óbvio e não reage como todo mundo.",
+          mistake: "Concordar com tudo de forma passiva só para agradar."
+        }));
+      }
+
+      resultsBox.innerHTML = generated.map(item => buildReplyCard(item, true)).join("");
+    }
+
+    // Event Delegation
+    document.addEventListener("click", (e) => {
+      const navBtn = e.target.closest(".nav-item");
+      if (navBtn) {
+        const tab = navBtn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === navBtn));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
+        if (tab === "favs") renderFavorites();
+        return;
+      }
+
+      const catBtn = e.target.closest(".cat-btn");
+      if (catBtn) {
+        state.activeCategory = catBtn.dataset.cat;
+        renderCategories();
+        renderReplies();
+        return;
+      }
+
+      const favBtn = e.target.closest(".fav-btn");
+      if (favBtn) {
+        const id = favBtn.dataset.fav;
+        if (state.favorites.includes(id)) {
+          state.favorites = state.favorites.filter(f => f !== id);
+        } else {
+          state.favorites.push(id);
+        }
+        saveFavs();
+        renderReplies();
+        if (state.activeTab === "favs") renderFavorites();
+        return;
+      }
+
+      const copyBtn = e.target.closest(".copy-btn");
+      if (copyBtn) {
+        const simMsg = copyBtn.getAttribute("data-sim-msg");
+        const id = copyBtn.getAttribute("data-copy-id");
+        const text = simMsg || (REPLIES_MAP[id] ? REPLIES_MAP[id].message : "");
+        if (text) copyToClipboard(text, copyBtn);
+        return;
+      }
+
+      const chip = e.target.closest(".chip");
+      if (chip) {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        document.getElementById("sim-input").value = chip.dataset.text;
+        return;
+      }
+
+      const toneBtn = e.target.closest(".tone-btn");
+      if (toneBtn) {
+        document.querySelectorAll(".tone-btn").forEach(t => t.classList.remove("active"));
+        toneBtn.classList.add("active");
+        state.simTone = toneBtn.dataset.tone;
+        return;
+      }
+
+      if (e.target.closest("#sim-generate-btn")) {
+        generateSimulation();
+      }
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      renderReplies();
+    });
+
+    // Init
+    checkLock();
+    document.getElementById("total-pill").textContent = `${REPLIES.length} Scripts`;
+    renderCategories();
+    renderReplies();
+  </script>
+</body>
+</html>
